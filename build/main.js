@@ -24,6 +24,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var utils = __toESM(require("@iobroker/adapter-core"));
 var import_connection_manager = require("./lib/connection-manager");
 var import_iiyama_protocol = require("./lib/iiyama-protocol");
+var import_used_resources = require("./lib/used-resources");
 var import_wake_on_lan = require("./lib/wake-on-lan");
 class Iiyama extends utils.Adapter {
   connection = null;
@@ -443,6 +444,12 @@ class Iiyama extends utils.Adapter {
       );
       this.connection.on("connected", () => {
         this.log.info("Connected to display");
+        if (this.config.connectionType === "serial") {
+          void (0, import_used_resources.registerUsedResource)(this, "serialPort", {
+            port: this.config.serialPort,
+            baudRate: this.config.baudRate
+          });
+        }
         this.consecutiveCommandFailures = 0;
         this.connectionDegraded = false;
         this.standbyReported = false;
