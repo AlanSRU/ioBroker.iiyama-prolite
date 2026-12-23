@@ -7,6 +7,7 @@
 import * as utils from '@iobroker/adapter-core';
 import { ConnectionManager } from './lib/connection-manager';
 import { CommandCode, IiyamaProtocol, InputSource } from './lib/iiyama-protocol';
+import { registerUsedResource } from './lib/used-resources';
 import { WakeOnLan } from './lib/wake-on-lan';
 
 class Iiyama extends utils.Adapter {
@@ -475,6 +476,12 @@ class Iiyama extends utils.Adapter {
 
 			this.connection.on('connected', () => {
 				this.log.info('Connected to display');
+				if (this.config.connectionType === 'serial') {
+					void registerUsedResource(this, 'serialPort', {
+						port: this.config.serialPort,
+						baudRate: this.config.baudRate,
+					});
+				}
 				// Start the failure tracking fresh. The handler below reports the link as up, so
 				// leaving connectionDegraded latched would block onCommandFailure from ever
 				// clearing info.connection again - a display that reconnects but still answers
